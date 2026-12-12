@@ -1,0 +1,4 @@
+# Runtime: kept minimal in Step 1; provider SDKs arrive with the features that use them.
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic-settings>=2.6

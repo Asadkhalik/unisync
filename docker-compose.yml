@@ -1,0 +1,151 @@
+# UniSync local infrastructure.
+#   npm run dev        → starts this stack, then the api and web dev servers
+#   npm run infra:up   → only this stack
+# All secrets come from the root .env (copied from .env.example).
+
+name: unisync
+
+services:
+  # ── PostgreSQL 16 with pgvector (relational data + 1536-d embeddings) ──
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Karachi
+    ports:
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ── Redis (cache, sessions, rate limits, BullMQ; also LiveKit ↔ Egress bus) ──
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '${REDIS_PORT:-6380}:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ── Object storage: RustFS (S3-compatible, Apache-2.0) ──
+  # MinIO stopped publishing free Docker images in 2025; RustFS is a drop-in
+  # S3 replacement. The api only speaks the S3 API, so AWS S3 / MinIO can be
+  # used later by changing S3_* variables. Buckets are created by the api.
+  storage-permissions:
+    image: alpine:3.21
+    network_mode: none
+    volumes:
+      - storage_data:/data
+    command: ['sh', '-c', 'chown -R 10001:10001 /data']
+    restart: 'no'
+
+  storage:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    depends_on:
+      storage-permissions:
+        condition: service_completed_successfully
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
+    ports:
+      - '9000:9000' # S3 API
+      - '9001:9001' # web console
+    volumes:
+      - storage_data:/data
+
+  # ── LiveKit SFU (WebRTC) ──
+  livekit:
+    image: livekit/livekit-server:v1.14
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: ['--node-ip', '${LIVEKIT_NODE_IP:-127.0.0.1}']
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        log_level: info
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: false
+        redis:
+          address: redis:6379
+        keys:
+          ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
+        # Room limits (100 participants, 10-min teacher-disconnect grace) are set
+        # per room by the Classroom Service from Admin-editable settings (Step 6).
+    ports:
+      - '7880:7880' # signalling (WebSocket) + HTTP API
+      - '7881:7881' # ICE over TCP fallback
+      - '7882:7882/udp' # media (single UDP port mux)
+
+  # ── LiveKit Egress (records each class room to object storage) ──
+  egress:
+    image: livekit/egress:v1.15
+    restart: unless-stopped
+    depends_on:
+      - livekit
+      - storage
+    cap_add:
+      - SYS_ADMIN # required by the headless Chrome used for room composite recording
+    shm_size: '1gb'
+    environment:
+      EGRESS_CONFIG_BODY: |
+        log_level: info
+        api_key: ${LIVEKIT_API_KEY}
+        api_secret: ${LIVEKIT_API_SECRET}
+        ws_url: ws://livekit:7880
+        insecure: true
+        redis:
+          address: redis:6379
+        s3:
+          access_key: ${S3_ACCESS_KEY}
+          secret: ${S3_SECRET_KEY}
+          region: ${S3_REGION}
+          endpoint: http://storage:9000
+          bucket: ${S3_BUCKET_RECORDINGS}
+          force_path_style: true
+
+  # ── AI services (FastAPI, stateless) ──
+  ai:
+    build: ./ai
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    command: ['uvicorn', 'app.main:app', '--host', '0.0.0.0', '--port', '8000', '--reload']
+    ports:
+      - '${AI_PORT:-8000}:8000'
+    volumes:
+      - ./ai:/srv/ai
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  redis_data:
+  storage_data:

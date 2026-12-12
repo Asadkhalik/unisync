@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="UniSync: live classes, attendance, lecture notes and quizzes for COMSATS University Islamabad, Sahiwal Campus."
+    />
+    <meta name="theme-color" content="#14213D" />
+    <link
+      rel="preload"
+      href="/fonts/satoshi/Satoshi-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/satoshi/Satoshi-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>UniSync</title>
+    <script>
+      // Apply the saved theme before first paint so dark mode never flashes light.
+      // ?theme=dark|light (e.g. for demos and screenshots) sets and saves the choice.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('theme');
+          if (q === 'dark' || q === 'light') localStorage.setItem('unisync-theme', q);
+          if (localStorage.getItem('unisync-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

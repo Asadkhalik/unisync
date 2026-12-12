@@ -1,0 +1,323 @@
+/* ──────────────────────────────────────────────────────────────────────
+   UniSync design system: "Multani Blue"
+   Cobalt and turquoise on porcelain white, after Multani blue pottery.
+   Brand hexes are exactly as approved. "*-text" tokens are darker shades
+   of the same hue used ONLY for small text, so every pair meets WCAG 2.1 AA
+   (e.g. saffron #D9962B on white is 2.5:1, so text uses #8A5A0F at 5.2:1).
+   ────────────────────────────────────────────────────────────────────── */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource/noto-nastaliq-urdu/400.css';
+@import '@fontsource/noto-nastaliq-urdu/600.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Satoshi (Fontshare, ITF Free Font License): self-hosted */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/satoshi/Satoshi-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/satoshi/Satoshi-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/satoshi/Satoshi-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Light mode (default) ─────────────────────────────────────────── */
+:root {
+  /* brand */
+  --porcelain: #f6f8fb;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --subtle: #eef2f8; /* hover fills, skeleton base */
+  --ink: #14213d;
+  --cobalt: #1f4e9e;
+  --cobalt-hover: #1a4387;
+  --cobalt-foreground: #ffffff;
+  --turquoise: #2a9d99;
+  --turquoise-text: #1b7a76;
+  --turquoise-foreground: #ffffff;
+  --mist: #dde5f0;
+  --slate: #5b6b85;
+  --control-border: #7f8da6; /* input outlines: 3.35:1 on white (WCAG 1.4.11) */
+
+  /* status: fill hex as approved; -text for labels */
+  --success: #2e8b62;
+  --success-text: #236b4b;
+  --warning: #d9962b;
+  --warning-text: #8a5a0f;
+  --danger: #c0443a;
+  --danger-text: #a1372e;
+  --danger-foreground: #ffffff;
+  --live: #e0554a;
+
+  /* left navigation stays ink in both modes */
+  --sidebar: #14213d;
+  --sidebar-raised: #1c2c4f;
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted: #a9b6cc;
+  --sidebar-border: #24355a;
+
+  /* tile pattern stroke */
+  --pattern: #1f4e9e;
+  --shimmer: rgb(255 255 255 / 0.75);
+
+  /* shadcn semantic names → brand tokens */
+  --background: var(--porcelain);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--cobalt);
+  --primary-foreground: var(--cobalt-foreground);
+  --secondary: var(--subtle);
+  --secondary-foreground: var(--ink);
+  --muted: var(--subtle);
+  --muted-foreground: var(--slate);
+  --accent: var(--subtle);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--mist);
+  --input: var(--control-border);
+  --ring: var(--cobalt);
+
+  --shadow-float: 0 1px 2px rgb(20 33 61 / 0.06), 0 8px 24px -6px rgb(20 33 61 / 0.16);
+  color-scheme: light;
+}
+
+/* ── Dark mode ────────────────────────────────────────────────────── */
+.dark {
+  --porcelain: #0e1729;
+  --surface: #16233a;
+  --raised: #1d2d49;
+  --subtle: #1d2d49;
+  --ink: #e6ecf5;
+  --cobalt: #6f9be8;
+  --cobalt-hover: #86abee;
+  --cobalt-foreground: #0e1729; /* white on #6F9BE8 fails AA; dark text is 6.4:1 */
+  --turquoise: #4cc3be;
+  --turquoise-text: #4cc3be;
+  --turquoise-foreground: #0e1729;
+  --mist: #2a3b5a;
+  --slate: #9aa8c0;
+  --control-border: #5a6e92;
+
+  --success: #5bc08f;
+  --success-text: #5bc08f;
+  --warning: #e9b460;
+  --warning-text: #e9b460;
+  --danger: #ec7b70;
+  --danger-text: #ec7b70;
+  --danger-foreground: #0e1729;
+  --live: #f06a5f;
+
+  --sidebar: #0a1222;
+  --sidebar-raised: #16233a;
+  --sidebar-foreground: #e6ecf5;
+  --sidebar-muted: #9aa8c0;
+  --sidebar-border: #1d2d49;
+
+  --pattern: #6f9be8;
+  --shimmer: rgb(255 255 255 / 0.06);
+
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -6px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+/* ── Tailwind theme ───────────────────────────────────────────────── */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-porcelain: var(--porcelain);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-hover: var(--cobalt-hover);
+  --color-cobalt-foreground: var(--cobalt-foreground);
+  --color-turquoise: var(--turquoise);
+  --color-turquoise-text: var(--turquoise-text);
+  --color-turquoise-foreground: var(--turquoise-foreground);
+  --color-mist: var(--mist);
+  --color-slate: var(--slate);
+  --color-control-border: var(--control-border);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-live: var(--live);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-raised: var(--sidebar-raised);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-pattern: var(--pattern);
+
+  --shadow-float: var(--shadow-float);
+}
+
+@theme {
+  --font-sans: 'Satoshi', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+
+  /* Type scale: 12 / 14 / 16 (body) / 20 / 24 / 32 px */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.5rem;
+
+  /* Radius by hierarchy: inputs/pills/chips · buttons · panels/dialogs */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Ambient loops: transform/opacity only. Use with `motion-safe:` */
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    50% {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    100% {
+      transform: scale(1.18, 1.45);
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+    font-feature-settings: 'ss01' on;
+    min-width: 360px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--cobalt) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-bold tracking-[-0.01em] text-ink;
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────────────────── */
+@utility urdu {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  line-height: 2.2;
+}
+
+/* Soft shimmer for skeletons (moves a highlight with transform only). */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--subtle);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+    transform: translateX(-100%);
+    animation: var(--animate-shimmer);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* Reduced motion: Radix menus/sheets (tw-animate-css) keep their fade but
+   lose movement and scaling. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+  }
+}
